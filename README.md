@@ -37,7 +37,7 @@ The reasons, and what each choice costs, are in [docs/decisions.md](docs/decisio
 
 - Random histories: [Hypothesis](https://hypothesis.readthedocs.io) invents imports, corrections, assignments and undos in any order. After every step all balances are recomputed from the rows and compared.
 - Races on real connections, for example a corrected report that arrives while its payout is being matched.
-- [Sabotage](tools/sabotage.py): a script breaks the program in 13 places, one at a time, and the tests have to notice each one. Two went unnoticed at first, which led to a new test and an extra check in the lab.
+- [Sabotage](tools/sabotage.py): a script breaks the program in 14 places, one at a time, and the tests have to notice each one. Two went unnoticed at first, which led to a new test and an extra check in the lab.
 
 All of it runs against a real PostgreSQL, also in GitHub Actions.
 

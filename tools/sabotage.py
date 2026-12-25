@@ -91,6 +91,12 @@ SABOTAGE = [
         "receive(other, f\"F2026-{row['id']:04d}\")\n                with conn.transaction():\n",
     ),
     (
+        "invoices are locked in the order of the request",
+        "allocations.py",
+        "for target in sorted(targets, key=lambda t: (t.kind, t.id)):",
+        "for target in targets:",
+    ),
+    (
         "a missing statement goes unnoticed",
         "statements.py",
         'if last and last["closing_cents"] != statement.opening_cents:',

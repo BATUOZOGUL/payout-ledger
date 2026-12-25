@@ -62,7 +62,8 @@ def test_two_payments_in_opposite_order_do_not_block_each_other(url: str, conn: 
             for n in range(1, 41, 2):
                 pair = [Target("invoice", n, 50), Target("invoice", n + 1, 50)]
                 targets = pair if first == 0 else pair[::-1]
-                in_transaction(c, lambda n=n, t=targets: allocations.allocate(c, n + first, t, "t"))
+                with c.transaction():  # no second attempt, so a deadlock fails the test
+                    allocations.allocate(c, n + first, targets, "t")
 
         return work
 
