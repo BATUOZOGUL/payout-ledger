@@ -187,6 +187,7 @@ def test_a_statement_can_not_read_files_from_the_server(conn: Connection) -> Non
         "update journal_entry set occurred_on = '2020-01-01'",
         "delete from allocation",
         "insert into journal_line (entry_id, account, cents) values (1, '1000', 5)",
+        "insert into journal_line (entry_id, account, cents) values (1,'1000',5), (1,'8000',-5)",
         "insert into journal_entry (source, occurred_on, actor) values ('x', '2026-01-01', 'x')",
         """with e as (insert into journal_entry (source, occurred_on, actor)
                       values ('x', '2026-01-01', 'x') returning id)

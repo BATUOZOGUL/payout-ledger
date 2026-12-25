@@ -165,7 +165,10 @@ def lost_answer(url: str, rounds: int) -> Outcome:
 def killed(url: str, rounds: int, seed: int = 7) -> Outcome:
     """The process is killed at a random moment, started again and left to finish its events."""
     chance = random.Random(seed)
-    totals = {"usual_half": 0, "usual_lost": 0, "ledger_half": 0, "ledger_lost": 0, "repeated": 0}
+    totals = {
+        f"{kind}_{what}": 0 for kind in ("usual", "ledger") for what in ("half", "lost", "false")
+    }
+    totals["ledger_repeated"] = 0
     usual_wrong = ledger_wrong = 0
     bills = 400
     for _ in range(rounds):
@@ -174,17 +177,17 @@ def killed(url: str, rounds: int, seed: int = 7) -> Outcome:
             _reset(url)
             _prepare(url, bills, bills)
             _kill_after(kind, url, delay)
-            half, lost = _after_crash(kind, url, totals)
-            totals[f"{kind}_half"] += half
-            totals[f"{kind}_lost"] += lost
+            damage = _after_crash(kind, url, totals)
+            for what, count in damage.items():
+                totals[f"{kind}_{what}"] += count
             if kind == "usual":
-                usual_wrong += bool(half or lost)
+                usual_wrong += any(damage.values())
             else:
-                ledger_wrong += bool(half or lost)
+                ledger_wrong += any(damage.values())
     return Outcome(
         "killed",
-        "The process is killed at a random moment. Is every booking whole, and did the other "
-        "system hear about every paid invoice?",
+        "The process is killed at a random moment. Is every booking whole, and does the other "
+        "system know exactly which invoices are paid?",
         rounds,
         usual_wrong,
         ledger_wrong,
@@ -200,17 +203,16 @@ def _kill_after(kind: str, url: str, delay: float) -> None:
     try:
         assert child.stdout.readline().strip() == b"ready"
         threading.Event().wait(delay)
+        if child.poll() is not None:
+            raise RuntimeError("The process stopped before it was killed.")
     finally:
         child.kill()
-        rest = child.stdout.read()
         child.wait()
         child.stdout.close()
-    if b"done" in rest:
-        raise RuntimeError("The work was finished before the kill. Prepare more invoices.")
 
 
-def _after_crash(kind: str, url: str, totals: dict[str, int]) -> tuple[int, int]:
-    """Half bookings, and paid invoices the other system never heard about."""
+def _after_crash(kind: str, url: str, totals: dict[str, int]) -> dict[str, int]:
+    """Half bookings, paid invoices nobody heard about and unpaid ones that were announced."""
     with connect(url) as conn, connect(url) as other:
         # The server may still be finishing the last statement of the process that is gone.
         while (
@@ -234,7 +236,7 @@ def _after_crash(kind: str, url: str, totals: dict[str, int]) -> tuple[int, int]
             while crash.deliver(conn, other):
                 pass
             half = len(audit.differences(conn))
-            totals["repeated"] += _count(
+            totals["ledger_repeated"] += _count(
                 conn, "select count(*) - count(distinct invoice) as n from received"
             )
         table = "usual.invoice" if kind == "usual" else "invoice"
@@ -243,4 +245,9 @@ def _after_crash(kind: str, url: str, totals: dict[str, int]) -> tuple[int, int]
             f"""select count(*) as n from {table} where paid_cents = cents
                 and number not in (select invoice from received)""",
         )
-        return half, lost
+        false = _count(
+            conn,
+            f"""select count(*) as n from {table} where paid_cents < cents
+                and number in (select invoice from received)""",
+        )
+        return {"half": half, "lost": lost, "false": false}
