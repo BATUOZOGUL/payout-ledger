@@ -172,7 +172,7 @@ def killed(url: str, rounds: int, seed: int = 7) -> Outcome:
     usual_wrong = ledger_wrong = 0
     bills = 400
     for _ in range(rounds):
-        delay = chance.uniform(0.02, 0.35)
+        delay = chance.uniform(0.01, 0.2)
         for kind in ("usual", "ledger"):
             _reset(url)
             _prepare(url, bills, bills)

@@ -1,0 +1,68 @@
+{
+  "measured_on": "2026-12-25",
+  "system": "Windows 11, 32 threads",
+  "python": "3.13.0",
+  "postgres": "18.7",
+  "accidents": [
+    {
+      "name": "same_file_twice",
+      "question": "The same bank line is uploaded twice at the same moment. Is it booked once?",
+      "rounds": 200,
+      "usual_wrong": 200,
+      "ledger_wrong": 0,
+      "notes": {}
+    },
+    {
+      "name": "two_people_one_payment",
+      "question": "Two people use one payment for two different invoices. Is the money spent once?",
+      "rounds": 200,
+      "usual_wrong": 200,
+      "ledger_wrong": 0,
+      "notes": {}
+    },
+    {
+      "name": "lost_answer",
+      "question": "Half an invoice is paid, the answer gets lost and the client tries again. Is half still open?",
+      "rounds": 200,
+      "usual_wrong": 200,
+      "ledger_wrong": 0,
+      "notes": {}
+    },
+    {
+      "name": "killed",
+      "question": "The process is killed at a random moment. Is every booking whole, and does the other system know exactly which invoices are paid?",
+      "rounds": 40,
+      "usual_wrong": 22,
+      "ledger_wrong": 0,
+      "notes": {
+        "usual_half": 13,
+        "usual_lost": 9,
+        "usual_false": 0,
+        "ledger_half": 0,
+        "ledger_lost": 0,
+        "ledger_false": 0,
+        "ledger_repeated": 4
+      }
+    }
+  ],
+  "speed": [
+    {
+      "workers": 1,
+      "lines": 4000,
+      "imported_per_second": 2876,
+      "matched_per_second": 827
+    },
+    {
+      "workers": 2,
+      "lines": 4000,
+      "imported_per_second": 2923,
+      "matched_per_second": 1176
+    },
+    {
+      "workers": 4,
+      "lines": 4000,
+      "imported_per_second": 2849,
+      "matched_per_second": 1257
+    }
+  ]
+}
