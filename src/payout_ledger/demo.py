@@ -63,7 +63,7 @@ def seed(conn: Connection) -> None:
             ("PO-7K2M9QXA", FIRST_PAYOUT, monday),
             ("PO-3H8T5RWB", SECOND_PAYOUT, friday),
         ]:
-            settlements.import_report(conn, "cardco", samples.report(batch, lines, day), ACTOR)
+            settlements.import_report(conn, "Cardco", samples.report(batch, lines, day), ACTOR)
         opening = 1_250_000
         closing = opening + sum(cents for _, cents, _, _ in MONDAY)
         statements.import_statement(conn, samples.camt("2026-11", opening, MONDAY, monday), ACTOR)

@@ -53,8 +53,7 @@ def allocate(conn: Connection, movement_id: int, targets: list[Target], actor: s
     conn.execute(
         """update movement
            set examined_at = now(),
-               review_reason = case when allocated_cents = cents then null
-                                    else coalesce(review_reason, 'remainder') end
+               review_reason = case when allocated_cents <> cents then 'remainder' end
            where id = %s""",
         (movement_id,),
     )

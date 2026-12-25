@@ -140,6 +140,7 @@ def test_a_person_allocates_and_changes_their_mind(conn: Connection) -> None:
     with conn.transaction():
         [first] = allocations.allocate(conn, 1, [Target("invoice", invoice, 1000)], "bo")
     assert balances(conn)["2100"] == -500
+    assert reasons(conn) == ["remainder"]
     with conn.transaction():
         allocations.reverse(conn, first, "bo")
     assert balances(conn) == {"1000": 1500, "1100": 1000, "2100": -1500, "8000": -1000}

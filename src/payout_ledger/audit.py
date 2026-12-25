@@ -49,7 +49,7 @@ _CHECKS = {
                 where superseded_at is null) as expected,
                (select coalesce(sum(cents), 0) from journal_line
                 where account = '1200') as actual""",
-    "Rows whose counter differs from their allocations": """
+    "Every counter equals its allocations": """
         select 0 as expected,
                (select count(*) from movement m where allocated_cents <> (
                     select coalesce(sum(cents), 0) from allocation where movement_id = m.id))

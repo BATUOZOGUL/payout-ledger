@@ -192,7 +192,8 @@ def create_app(url: str | None = None, tokens: dict[str, str] | None = None) -> 
     def show_movement(movement_id: int, conn: Conn, _: Actor) -> dict[str, Any]:
         movement = conn.execute(
             """select id, kind, source, booked_on, cents, allocated_cents, counterparty, reference,
-                      review_reason, void from movement where id = %s""",
+                      review_reason, void, settlement_id
+               from movement where id = %s""",
             (movement_id,),
         ).fetchone()
         if not movement:
@@ -215,10 +216,11 @@ def create_app(url: str | None = None, tokens: dict[str, str] | None = None) -> 
                                                  'cents', l.cents) order by l.id) as lines
                from journal_entry e
                join journal_line l on l.entry_id = e.id join account c on c.code = l.account
-               where e.source = %s
-                  or e.id in (select entry_id from allocation where movement_id = %s)
+               where e.source = %(source)s
+                  or e.id = (select entry_id from settlement where id = %(settlement_id)s)
+                  or e.id in (select entry_id from allocation where movement_id = %(id)s)
                group by e.id order by e.id""",
-            (movement["source"], movement_id),
+            movement,
         ).fetchall()
         left = movement["cents"] - movement["allocated_cents"]
         hints = matching.suggestions(conn, movement) if left and not movement["void"] else []

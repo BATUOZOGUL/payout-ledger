@@ -19,12 +19,11 @@ def main() -> None:
     commands.add_parser("work", help="match payments and send events until stopped")
     for name, text in [
         ("serve", "start the API and the screen, with the tokens in LEDGER_TOKENS"),
-        ("demo", "fill an empty database with invented data and open it to this computer only"),
+        ("demo", "fill an empty database with invented data and start with a new token"),
     ]:
         command = commands.add_parser(name, help=text)
         command.add_argument("--port", type=int, default=8000)
-        if name == "serve":
-            command.add_argument("--host", default="127.0.0.1")
+        command.add_argument("--host", default="127.0.0.1")
     lab = commands.add_parser("lab", help="cause accidents and count the damage")
     lab.add_argument("--rounds", type=int, default=200)
     lab.add_argument("--kills", type=int, default=40)
@@ -66,7 +65,7 @@ def main() -> None:
         print(f"Open http://127.0.0.1:{options.port}/#token={token}")
         uvicorn.run(
             create_app(tokens={token: "you"}),
-            host="127.0.0.1",
+            host=options.host,
             port=options.port,
             log_level="warning",
         )

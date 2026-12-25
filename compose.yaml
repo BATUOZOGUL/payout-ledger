@@ -1,0 +1,27 @@
+# The demonstration: `docker compose up --build`, then open the address it prints.
+# The database lives in memory, so every start is a fresh one.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: payout_ledger
+      PGDATA: /tmp/data
+    tmpfs: /tmp
+    healthcheck:
+      test: pg_isready -U postgres -d payout_ledger -h 127.0.0.1
+      interval: 2s
+      retries: 30
+  app:
+    build: .
+    command: payout-ledger demo --host 0.0.0.0
+    environment:
+      DATABASE_URL: postgresql://postgres:demo@db:5432/payout_ledger
+      PYTHONUNBUFFERED: "1"
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"
+      interval: 2s
+      retries: 30
